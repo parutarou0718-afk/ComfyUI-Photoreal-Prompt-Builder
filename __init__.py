@@ -127,26 +127,26 @@ NODE_CLASS_MAPPINGS = {
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
-    "KPPBPromptBuilder": "Prompt Builder (kppb)",
-    "KPPBOutfitComposer": "Outfit Composer (kppb)",
-    "KPPBImageEditComposer": "Image Edit Composer (kppb)",
-    "KPPBSceneList": "Scene List (kppb)",
-    "KPPBPoseList": "Pose List (kppb)",
-    "KPPBShotTypeList": "Shot Type List (kppb)",
-    "KPPBCameraAngleList": "Camera Angle List (kppb)",
-    "KPPBLightingList": "Lighting List (kppb)",
-    "KPPBOutfitList": "Outfit List (kppb)",
-    "KPPBImageEditList": "Image Edit List (kppb)",
-    "KPPBIGEffectList": "IG Effect List (kppb)",
-    "KPPBHairstyleList": "Hairstyle List (kppb)",
-    "KPPBActionList": "Action List (kppb)",
-    "KPPBGroupActionList": "Group Action List (kppb)",
+    "KPPBPromptBuilder": "提示词生成器 / Prompt Builder (kppb)",
+    "KPPBOutfitComposer": "服装搭配器 / Outfit Composer (kppb)",
+    "KPPBImageEditComposer": "改图指令生成器 / Image Edit Composer (kppb)",
+    "KPPBSceneList": "场景参照库 / Scene List (kppb)",
+    "KPPBPoseList": "姿势参照库 / Pose List (kppb)",
+    "KPPBShotTypeList": "镜头景别参照库 / Shot Type List (kppb)",
+    "KPPBCameraAngleList": "拍摄角度参照库 / Camera Angle List (kppb)",
+    "KPPBLightingList": "灯光参照库 / Lighting List (kppb)",
+    "KPPBOutfitList": "成套服装参照库 / Outfit List (kppb)",
+    "KPPBImageEditList": "改图效果参照库 / Image Edit List (kppb)",
+    "KPPBIGEffectList": "氛围特效参照库 / IG Effect List (kppb)",
+    "KPPBHairstyleList": "发型参照库 / Hairstyle List (kppb)",
+    "KPPBActionList": "动作参照库 / Action List (kppb)",
+    "KPPBGroupActionList": "双人/多人动作参照库 / Group Action List (kppb)",
 }
 
 # ── Optional VLM module (requires numpy + Pillow) ──
 if _vlm_available:
     NODE_CLASS_MAPPINGS["KPPBVLMRefiner"] = KPPBVLMRefiner
-    NODE_DISPLAY_NAME_MAPPINGS["KPPBVLMRefiner"] = "VLM Prompt Refiner (kppb)"
+    NODE_DISPLAY_NAME_MAPPINGS["KPPBVLMRefiner"] = "看图写提示词 / VLM Prompt Refiner (kppb)"
 
 # ── Optional NSFW module (loaded only when enabled + populated) ──
 if _nsfw_enabled:
@@ -164,9 +164,9 @@ if _nsfw_enabled:
         })
 
         NODE_DISPLAY_NAME_MAPPINGS.update({
-            "KPPBNSFWActionList": "NSFW Action List (kppb)",
-            "KPPBNSFWGroupActionList": "NSFW Group Action List (kppb)",
-            "KPPBNSFWPoseList": "NSFW Pose List (kppb)",
+            "KPPBNSFWActionList": "成人单人动作参照库 / NSFW Action List (kppb)",
+            "KPPBNSFWGroupActionList": "成人双人动作参照库 / NSFW Group Action List (kppb)",
+            "KPPBNSFWPoseList": "成人姿势参照库 / NSFW Pose List (kppb)",
         })
     except ImportError:
         print("[KPPB] Warning: NSFW enabled but module failed to load.")
