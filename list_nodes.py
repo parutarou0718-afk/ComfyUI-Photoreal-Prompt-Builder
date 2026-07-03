@@ -3,16 +3,19 @@ List nodes with boolean toggles for ComfyLab-Pack XY Plot Queue compatibility.
 Each outputs RETURN_TYPES = ('LIST', 'INT') for direct connection to dim1/dim2.
 """
 
+from .zh_labels import to_en, to_ui
+
 
 def _build_list_from_bools(items, custom_entries="", **kwargs):
     """Collect toggled-on items + custom entries into a list."""
     result = []
     for item in items:
-        if kwargs.get(item, False):
+        label = to_ui(item)
+        if kwargs.get(label, False) or kwargs.get(item, False):
             result.append(item)
     if custom_entries and custom_entries.strip():
         for line in custom_entries.strip().split("\n"):
-            line = line.strip()
+            line = to_en(line.strip())
             if line:
                 result.append(line)
     return (result, len(result))
@@ -22,7 +25,7 @@ def _make_input_types(items):
     """Build INPUT_TYPES dict with a boolean per item + custom multiline."""
     inputs = {"required": {}}
     for item in items:
-        inputs["required"][item] = ("BOOLEAN", {"default": False})
+        inputs["required"][to_ui(item)] = ("BOOLEAN", {"default": False})
     inputs["required"]["custom_entries"] = (
         "STRING", {"multiline": True, "default": ""}
     )

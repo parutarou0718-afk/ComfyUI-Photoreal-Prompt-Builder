@@ -2,6 +2,8 @@ import json
 import os
 import random
 
+from .zh_labels import to_en, to_en_list, to_ui, to_ui_list
+
 # ── NSFW config ──
 _DIR = os.path.dirname(os.path.abspath(__file__))
 try:
@@ -33,6 +35,8 @@ _SKIP_RANDOM = {_REF, _RND, "custom", "unset", "remove", "inherit from scene"}
 
 def _resolve_random(value, options):
     """If value is 'random', pick a random concrete option (skip meta values)."""
+    value = to_en(value)
+    options = to_en_list(options)
     if value != _RND:
         return value
     concrete = [v for v in options if v not in _SKIP_RANDOM]
@@ -347,6 +351,21 @@ COLOR_GRADINGS = [
 ]
 
 LIGHTING_SETUPS = list(LIGHTING_EXPANSIONS.keys())
+_REF_UI = to_ui(_REF)
+_UNSET_UI = to_ui("unset")
+_REMOVE_UI = to_ui("remove")
+
+SCENE_TYPES_UI = to_ui_list(SCENE_TYPES)
+SHOT_TYPES_UI = to_ui_list(SHOT_TYPES)
+CAMERA_ANGLES_UI = to_ui_list(CAMERA_ANGLES)
+LENSES_UI = to_ui_list(LENSES)
+DEPTH_OF_FIELD_UI = to_ui_list(DEPTH_OF_FIELD)
+PHOTO_STYLES_UI = to_ui_list(PHOTO_STYLES)
+POSES_UI = to_ui_list(POSES)
+HAIR_COLORS_UI = to_ui_list(HAIR_COLORS)
+HAIRSTYLES_UI = to_ui_list(HAIRSTYLES)
+COLOR_GRADINGS_UI = to_ui_list(COLOR_GRADINGS)
+LIGHTING_SETUPS_UI = to_ui_list(LIGHTING_SETUPS)
 
 # ──────────────────────────────────────────────
 # NSFW expansion dicts (optional — loaded from
@@ -375,18 +394,18 @@ class KPPBPromptBuilder:
         inputs = {
             "required": {
                 "subject": ("STRING", {"multiline": True, "default": ""}),
-                "pose": (POSES, {"default": _REF}),
+                "pose": (POSES_UI, {"default": _REF_UI}),
                 "action": ("STRING", {"multiline": True, "default": ""}),
-                "scene_type": (SCENE_TYPES, {"default": _REF}),
-                "shot_type": (SHOT_TYPES, {"default": _REF}),
-                "camera_angle": (CAMERA_ANGLES, {"default": _REF}),
-                "lighting_setup": (LIGHTING_SETUPS, {"default": _REF}),
-                "photo_style": (PHOTO_STYLES, {"default": _REF}),
-                "lens": (LENSES, {"default": _REF}),
-                "depth_of_field": (DEPTH_OF_FIELD, {"default": _REF}),
-                "color_grading": (COLOR_GRADINGS, {"default": _REF}),
-                "hairstyle": (HAIRSTYLES, {"default": _REF}),
-                "hair_color": (HAIR_COLORS, {"default": _REF}),
+                "scene_type": (SCENE_TYPES_UI, {"default": _REF_UI}),
+                "shot_type": (SHOT_TYPES_UI, {"default": _REF_UI}),
+                "camera_angle": (CAMERA_ANGLES_UI, {"default": _REF_UI}),
+                "lighting_setup": (LIGHTING_SETUPS_UI, {"default": _REF_UI}),
+                "photo_style": (PHOTO_STYLES_UI, {"default": _REF_UI}),
+                "lens": (LENSES_UI, {"default": _REF_UI}),
+                "depth_of_field": (DEPTH_OF_FIELD_UI, {"default": _REF_UI}),
+                "color_grading": (COLOR_GRADINGS_UI, {"default": _REF_UI}),
+                "hairstyle": (HAIRSTYLES_UI, {"default": _REF_UI}),
+                "hair_color": (HAIR_COLORS_UI, {"default": _REF_UI}),
                 "preserve_identity": ("BOOLEAN", {"default": True,
                                                   "tooltip": "Append identity lock phrase for character reference consistency"}),
             },
@@ -722,6 +741,15 @@ ACCESSORIES = [_UNSET, _RND] + sorted([
     "Anklet", "Clutch bag", "Tote bag",
 ])
 
+TOPS_UI = to_ui_list(TOPS)
+BOTTOMS_UI = to_ui_list(BOTTOMS)
+LINGERIE_TOPS_UI = to_ui_list(LINGERIE_TOPS)
+LINGERIE_BOTTOMS_UI = to_ui_list(LINGERIE_BOTTOMS)
+OUTERWEAR_UI = to_ui_list(OUTERWEAR)
+SHOES_UI = to_ui_list(SHOES)
+CLOTHING_COLORS_UI = to_ui_list(CLOTHING_COLORS)
+ACCESSORIES_UI = to_ui_list(ACCESSORIES)
+
 
 class KPPBOutfitComposer:
     """Compose outfit descriptions from categorical selections."""
@@ -730,23 +758,23 @@ class KPPBOutfitComposer:
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "top": (TOPS, {"default": _UNSET}),
-                "top_color": (CLOTHING_COLORS, {"default": _UNSET}),
-                "bottom": (BOTTOMS, {"default": _UNSET}),
-                "bottom_color": (CLOTHING_COLORS, {"default": _UNSET}),
-                "shoes": (SHOES, {"default": _UNSET}),
-                "shoes_color": (CLOTHING_COLORS, {"default": _UNSET}),
+                "top": (TOPS_UI, {"default": _UNSET_UI}),
+                "top_color": (CLOTHING_COLORS_UI, {"default": _UNSET_UI}),
+                "bottom": (BOTTOMS_UI, {"default": _UNSET_UI}),
+                "bottom_color": (CLOTHING_COLORS_UI, {"default": _UNSET_UI}),
+                "shoes": (SHOES_UI, {"default": _UNSET_UI}),
+                "shoes_color": (CLOTHING_COLORS_UI, {"default": _UNSET_UI}),
             },
             "optional": {
-                "lingerie_top": (LINGERIE_TOPS, {"default": _UNSET}),
-                "lingerie_top_color": (CLOTHING_COLORS, {"default": _UNSET}),
-                "lingerie_bottom": (LINGERIE_BOTTOMS, {"default": _UNSET}),
-                "lingerie_bottom_color": (CLOTHING_COLORS, {"default": _UNSET}),
-                "outerwear": (OUTERWEAR, {"default": _UNSET}),
-                "outerwear_color": (CLOTHING_COLORS, {"default": _UNSET}),
-                "accessory_1": (ACCESSORIES, {"default": _UNSET}),
-                "accessory_2": (ACCESSORIES, {"default": _UNSET}),
-                "accessory_3": (ACCESSORIES, {"default": _UNSET}),
+                "lingerie_top": (LINGERIE_TOPS_UI, {"default": _UNSET_UI}),
+                "lingerie_top_color": (CLOTHING_COLORS_UI, {"default": _UNSET_UI}),
+                "lingerie_bottom": (LINGERIE_BOTTOMS_UI, {"default": _UNSET_UI}),
+                "lingerie_bottom_color": (CLOTHING_COLORS_UI, {"default": _UNSET_UI}),
+                "outerwear": (OUTERWEAR_UI, {"default": _UNSET_UI}),
+                "outerwear_color": (CLOTHING_COLORS_UI, {"default": _UNSET_UI}),
+                "accessory_1": (ACCESSORIES_UI, {"default": _UNSET_UI}),
+                "accessory_2": (ACCESSORIES_UI, {"default": _UNSET_UI}),
+                "accessory_3": (ACCESSORIES_UI, {"default": _UNSET_UI}),
                 "extra_outfit_details": ("STRING", {"multiline": True, "default": ""}),
             },
         }
@@ -891,6 +919,8 @@ IG_QUICK_EFFECTS = {
 }
 
 IG_QUICK_EFFECT_LIST = list(IG_QUICK_EFFECTS.keys())
+EDIT_TYPES_UI = to_ui_list(EDIT_TYPES)
+IG_QUICK_EFFECT_LIST_UI = to_ui_list(IG_QUICK_EFFECT_LIST)
 
 
 def _compose_single_edit(edit_type, target, value, location):
@@ -945,7 +975,7 @@ class KPPBImageEditComposer:
         return {
             "required": {
                 # Edit slot 1
-                "edit_1_type": (EDIT_TYPES, {"default": "replace element"}),
+                "edit_1_type": (EDIT_TYPES_UI, {"default": to_ui("replace element")}),
                 "edit_1_target": ("STRING", {"default": "", "placeholder": "what to affect (e.g. the jacket)"}),
                 "edit_1_value": ("STRING", {"default": "", "placeholder": "desired result (e.g. leather bomber)"}),
                 "edit_1_location": ("STRING", {"default": "", "placeholder": "where (optional)"}),
@@ -954,17 +984,17 @@ class KPPBImageEditComposer:
             },
             "optional": {
                 # Edit slot 2
-                "edit_2_type": (EDIT_TYPES, {"default": "add element"}),
+                "edit_2_type": (EDIT_TYPES_UI, {"default": to_ui("add element")}),
                 "edit_2_target": ("STRING", {"default": ""}),
                 "edit_2_value": ("STRING", {"default": ""}),
                 "edit_2_location": ("STRING", {"default": ""}),
                 # Edit slot 3
-                "edit_3_type": (EDIT_TYPES, {"default": "add element"}),
+                "edit_3_type": (EDIT_TYPES_UI, {"default": to_ui("add element")}),
                 "edit_3_target": ("STRING", {"default": ""}),
                 "edit_3_value": ("STRING", {"default": ""}),
                 "edit_3_location": ("STRING", {"default": ""}),
                 # Quick effect
-                "ig_quick_effect": (IG_QUICK_EFFECT_LIST, {"default": "none"}),
+                "ig_quick_effect": (IG_QUICK_EFFECT_LIST_UI, {"default": to_ui("none")}),
                 # Preservation note
                 "preserve_note": ("STRING", {"multiline": True, "default": "",
                                              "placeholder": "what to keep unchanged (e.g. keep the pose and expression)"}),
@@ -995,6 +1025,10 @@ class KPPBImageEditComposer:
         preserve_note="",
     ):
         instructions = []
+        edit_1_type = to_en(edit_1_type)
+        edit_2_type = to_en(edit_2_type)
+        edit_3_type = to_en(edit_3_type)
+        ig_quick_effect = to_en(ig_quick_effect)
 
         # Compose each edit slot
         for etype, target, value, loc in [
